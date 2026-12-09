@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f8f5"><title>分帳小幫手</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+ <div class="app-shell">
+  <aside class="sidebar">
+   <a class="brand" href="#home"><span class="brand-mark">分</span><span>分帳小幫手<small>SHARE THE MOMENT</small></span></a>
+   <div class="side-label">工作空間</div>
+   <nav class="side-nav"><a class="nav-link active" href="#home"><span class="nav-icon">▦</span>總覽</a><a class="nav-link" href="#home?filter=active"><span class="nav-icon">◷</span>進行中的分帳</a><a class="nav-link" href="#home?filter=closed"><span class="nav-icon">✓</span>歷史紀錄</a></nav>
+   <div class="sidebar-bottom"><div class="help-card"><span class="help-dot">✦</span><b>小提醒</b><p>記錄每一筆收款，大家的帳目就清清楚楚。</p></div><div class="profile"><div class="avatar">林</div><div class="profile-info"><b>林同學</b><span>活動建立者</span></div><button id="signoutBtn" class="icon-button" title="展示模式">↪</button></div></div>
+  </aside>
+  <main class="main-area">
+   <header class="topbar"><div class="mobile-brand"><span class="brand-mark">分</span>分帳小幫手</div><div class="breadcrumbs"><span>工作空間</span><i>/</i><b id="crumbCurrent">總覽</b></div><div class="top-actions"><span class="demo-pill"><span></span>展示模式</span><button class="avatar small-avatar">林</button></div></header>
+   <section id="view" class="view" aria-live="polite"></section>
+  </main>
+ </div>
+ <dialog id="modal" class="modal"><div id="modalContent"></div></dialog><div id="toast" class="toast" role="status"></div>
+ <script src="app.js"></script>
+</body>
+</html>
