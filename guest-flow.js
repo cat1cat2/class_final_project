@@ -1,4 +1,4 @@
-import { functions, httpsCallable } from './firebase.js';
+import { callFunction } from './firebase.js';
 
 const view = document.querySelector('#view');
 const STORE_KEY = 'split-helper-guests-v1';
@@ -18,7 +18,7 @@ function parseRoute(hash) {
 }
 
 function invoke(name, data) {
-  return httpsCallable(functions, name)(data).then(result => result.data);
+  return callFunction(name, data).then(result => result.data);
 }
 
 function loading(text) {
