@@ -20,7 +20,7 @@
 | 層 | 技術／責任 |
 |---|---|
 | 前端 | HTML、CSS、原生 JavaScript，手機優先 RWD，介面與資料服務分層。 |
-| 登入 | Firebase Authentication Google 登入；展示版模擬登入狀態。 |
+| 登入 | Firebase Authentication Google 登入；未登入不可建立或管理活動。 |
 | 資料庫 | Cloud Firestore；保存活動、成員、付款與通知紀錄。 |
 | 部署與版本控制 | GitHub Pages 部署靜態前端，GitHub 管理版本。 |
 | 背景排程／寄信 | 展示版不實作。正式版需可信任的後端排程（如 Cloud Functions）和交易郵件服務，不可把私密金鑰放在前端。 |
@@ -93,15 +93,15 @@ activities/{activityId}/emailLogs/{emailLogId}
 - 參與成員在原加入瀏覽器查看；Email 選填，用於活動提醒。
 - 課程技術指定：HTML、CSS、JavaScript、Firebase、Google 登入、GitHub Pages、GitHub。
 - Firebase 專案已建立 Firestore Standard（`asia-east1`）、啟用 Google 登入、註冊 Web App，並授權 GitHub Pages 網域。
-- 目前前端使用 Firebase Web SDK；Firestore 的建立者活動讀寫由 `firestore-service.js` 處理，規則原型在 `firestore.rules`。
+- 目前前端使用 Firebase Web SDK；Firestore 的建立者活動讀寫由 `firestore-service.js` 處理，`firestore.rules` 的建立者限定規則已在 Firebase Console 發布。
 - 目前 Firestore MVP 僅允許建立者讀寫活動；參與者跨瀏覽器加入與個人資料隔離尚未接上。分享連結目前是前端展示流程。
 - Email 寄送與 48 小時排程尚未接 Firebase Functions 或郵件服務。
-- 展示活動、姓名與 Email 均為虛構資料；舊版 `localStorage` 展示資料不會自動搬到 Firestore。
+- Email 欄位、提醒紀錄與加入連結目前是展示流程；不會真的寄送 Email，其他帳號也不能透過加入連結讀取活動。舊版 `localStorage` 展示資料不會自動搬到 Firestore。
 
 ## 9. 正式串接前待確認
 
 1. Cloud Functions、交易郵件服務、寄件網域及費用。
-2. Firestore Security Rules、參與者權杖發放／撤銷及加入連結期限。
+2. 跨帳號參與者存取設計、權杖發放／撤銷及加入連結期限；目前 Firestore Rules 僅開放建立者操作。
 3. 帳號刪除、資料保留與備份期限。
 4. 已寄通知或已付款後修改分攤的處理流程。
 

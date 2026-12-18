@@ -13,11 +13,11 @@
    <a class="brand" href="#home"><span class="brand-mark">分</span><span>分帳小幫手<small>SHARE THE MOMENT</small></span></a>
    <div class="side-label">工作空間</div>
    <nav class="side-nav"><a class="nav-link active" href="#home"><span class="nav-icon">▦</span>總覽</a><a class="nav-link" href="#home?filter=active"><span class="nav-icon">◷</span>進行中的分帳</a><a class="nav-link" href="#home?filter=closed"><span class="nav-icon">✓</span>歷史紀錄</a></nav>
-   <div class="sidebar-bottom"><div class="help-card"><span class="help-dot">✦</span><b>小提醒</b><p>記錄每一筆收款，大家的帳目就清清楚楚。</p></div><div class="profile"><div class="avatar">林</div><div class="profile-info"><b>林同學</b><span>活動建立者</span></div><button id="signoutBtn" class="icon-button" title="展示模式">↪</button></div></div>
+   <div class="sidebar-bottom"><div class="help-card"><span class="help-dot">✦</span><b>小提醒</b><p>記錄每一筆收款，大家的帳目就清清楚楚。</p></div><div class="profile"><div class="avatar" data-user-avatar>分</div><div class="profile-info"><b data-user-name>Google 使用者</b><span data-user-email>Firebase 帳戶</span></div></div></div>
   </aside>
   <main class="main-area">
-   <header class="topbar"><div class="mobile-brand"><span class="brand-mark">分</span>分帳小幫手</div><div class="breadcrumbs"><span>工作空間</span><i>/</i><b id="crumbCurrent">總覽</b></div><div class="top-actions"><span class="demo-pill"><span></span>展示模式</span><button class="avatar small-avatar">林</button></div></header>
-   <section id="view" class="view" aria-live="polite"></section>
+   <header class="topbar"><div class="mobile-brand"><span class="brand-mark">分</span>分帳小幫手</div><div class="breadcrumbs"><span>工作空間</span><i>/</i><b id="crumbCurrent">總覽</b></div><div class="top-actions"><span class="auth-pill" id="authBadge"><span></span>Firebase 連線中</span><button class="avatar small-avatar" data-user-avatar aria-label="目前登入帳戶">分</button><button id="signoutBtn" class="icon-button signout-button" title="登出" aria-label="登出">↪</button></div></header>
+   <div id="appError" class="error-banner" role="alert" hidden><span id="appErrorText"></span><button id="retryReadBtn" class="btn btn-secondary btn-sm" data-action="retry-load">重新連線</button></div><section id="view" class="view" aria-live="polite"></section>
   </main>
  </div>
  <dialog id="modal" class="modal"><div id="modalContent"></div></dialog><div id="toast" class="toast" role="status"></div>
