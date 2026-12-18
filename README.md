@@ -1,6 +1,6 @@
 # 分帳小幫手｜Project B 前端與 Firebase
 
-本資料夾包含系統規格書、HTML/CSS/JavaScript 前端與 Firebase Web SDK 串接，對應 Project B。
+本資料夾包含系統規格書、HTML/CSS/JavaScript 前端、Firestore 建立者資料層，以及 Firebase Cloud Functions 後端原始碼，對應 Project B。
 
 ## 開啟預覽
 
@@ -10,13 +10,15 @@ ES Modules 不能直接用 `file://` 開啟。請在這個資料夾執行 `pytho
 
 - 總覽、進行中活動、歷史紀錄與活動明細
 - 建立分帳及平均分配整數餘額
-- 參與者加入流程（姓名必填、Email 選填）
+- 跨帳號邀請加入（姓名必填、Email 選填；訪客資料只讀且不含 Email）
 - 修改分攤並檢查總額
 - 記錄部分付款與更新尚欠金額
 - 分享／關閉加入連結
-- 模擬首次、48 小時自動、手動 Email 提醒
+- 建立者為成員設定／清除提醒 Email
+- 首次、手動與 48 小時自動 Email 提醒（需完成後端與寄件服務設定後才會寄信）
 - Firebase Authentication Google 登入
-- Firestore 儲存活動與成員分攤（僅活動建立者可讀寫）
+- Firestore 儲存活動與成員分攤（僅活動建立者可直接讀寫）
+- Callable Functions 透過隨機權杖提供參與者唯讀檢視，不把 Email 回傳給參與者
 
 ## Firebase 設定狀態
 
@@ -24,17 +26,31 @@ ES Modules 不能直接用 `file://` 開啟。請在這個資料夾執行 `pytho
 - Firebase Authentication 的 Google 提供者已啟用。
 - Firebase Web App 已註冊，GitHub Pages 網域已加入授權網域。
 - `firebase.js` 保存 Web SDK 公開設定；資料權限由 `firestore.rules` 管理。
-- Firestore 目前只接上建立者的活動讀寫。成員跨瀏覽器加入、訪客權限、實際 Email 寄送及 48 小時排程仍待實作；分享加入連結目前不能讓其他使用者讀取 Firestore 活動。
+- `functions/` 已準備加入連結、訪客唯讀、Resend Email 與排程的後端程式碼；尚未部署到 Firebase。
+- GitHub Pages 只提供靜態前端；Cloud Functions 需要 Firebase Blaze 方案。啟用計費前請由帳戶持有人／家長先確認計費設定與用量預算。
+- Email 目前尚未實際寄送：需要 Resend 帳戶、驗證寄件網域與 API Key。API Key 只能設為 Firebase Secret，不能放進前端或提交到 Git。
 
 ## 目前可用範圍與限制
 
 - Google 登入後可建立活動；建立者可查看及更新自己的活動，資料保存於 Firestore。
-- 規則採建立者限定模式。分享連結的加入頁目前是預覽；其他 Google 帳號無法開啟該活動或加入，請勿當成已完成邀請功能。
-- Email 欄位與提醒按鈕僅供介面流程展示，不會寄出 Email，也沒有 48 小時背景排程。
+- 尚未部署 Functions 前，跨帳號加入、訪客查看與郵件寄送不可用；前端呼叫後端會顯示部署相關錯誤。
+- Functions 部署且設定 Resend 後，邀請連結可加入；訪客權限只保存在加入時使用的瀏覽器。清除瀏覽器資料會失去訪客查看權限。
+- 首次 Email 成功寄出後，排程約 48 小時後檢查未結清成員，最多自動提醒一次；建立者也可手動選人寄送。
 - Firestore Security Rules 已在 Firebase Console 發布；本資料夾的 `firestore.rules` 是對應版本。規則只開放建立者操作活動文件。
 - 舊版瀏覽器展示資料不會自動搬到 Firestore。
 
-正式要開放成員跨帳號加入前，需先設計受限的參與者存取方式，避免公開活動資料或 Email；不要直接將活動文件改成匿名可讀寫。
+## Functions 與 Email 部署準備
+
+部署前需要 Node.js 22、Firebase CLI、可部署 Functions 的 Firebase Blaze 專案，以及 Resend 已驗證的寄件網域。請由專案帳戶持有人確認 Firebase 計費／預算；未完成設定前保持目前 Functions 未部署。
+
+1. 在 Resend 驗證寄件網域，取得 API Key。
+2. 在專案根目錄安裝後端依賴：`cd functions`、`npm install`，再回到根目錄。
+3. 設定私密金鑰：`firebase functions:secrets:set RESEND_API_KEY`，依提示貼上 API Key。
+4. 複製 `functions/.env.example` 為 `functions/.env`，將 `RESEND_FROM_EMAIL` 設成 Resend 驗證過的寄件地址。`.env` 已列入忽略，不要提交。
+5. 登入正確 Firebase 專案並確認專案 ID 後部署：`firebase deploy --only functions,firestore:rules`。
+6. 從 GitHub Pages 實際測試登入、建立邀請、加入、原瀏覽器唯讀、首次寄信、手動寄信與 48 小時排程。
+
+部署命令會建立雲端資源並可能產生費用；未經帳戶持有人確認不要啟用計費或部署。
 
 系統需求與完整規格見 [SYSTEM_SPEC.md](SYSTEM_SPEC.md)。
 

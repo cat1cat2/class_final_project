@@ -17,6 +17,7 @@ export function watchOwnerActivities(ownerUid, onData, onError) {
         status: data.status,
         createdAt: data.createdAt,
         joinOpen: data.joinOpen,
+        joinTokenHash: data.joinTokenHash || '',
         initialSentAt: data.initialSentAt,
         autoReminderSent: data.autoReminderSent,
         participants: data.participants,
@@ -45,5 +46,6 @@ export function saveOwnerActivity(ownerUid, activity) {
       text: String(item.text).slice(0, 180), at: String(item.at)
     }))
   };
+  if (activity.joinTokenHash) record.joinTokenHash = activity.joinTokenHash;
   return setDoc(doc(firestore, 'activities', activity.id), record);
 }

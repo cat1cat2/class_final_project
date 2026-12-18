@@ -8,7 +8,7 @@ service cloud.firestore {
     function validActivity(data) {
       return data.keys().hasOnly([
           'ownerUid', 'name', 'totalAmount', 'currency', 'status', 'createdAt',
-          'joinOpen', 'initialSentAt', 'autoReminderSent', 'participants', 'logs'
+          'joinOpen', 'joinTokenHash', 'initialSentAt', 'autoReminderSent', 'participants', 'logs'
         ])
         && data.keys().hasAll([
           'ownerUid', 'name', 'totalAmount', 'currency', 'status', 'createdAt',
@@ -21,6 +21,7 @@ service cloud.firestore {
         && data.status in ['open', 'done']
         && data.createdAt is string && data.createdAt.size() <= 40
         && data.joinOpen is bool
+        && (!('joinTokenHash' in data) || (data.joinTokenHash is string && data.joinTokenHash.size() == 64))
         && (data.initialSentAt == null || (data.initialSentAt is string && data.initialSentAt.size() <= 40))
         && data.autoReminderSent is bool
         && data.participants is list && data.participants.size() > 0 && data.participants.size() <= 50

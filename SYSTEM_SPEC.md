@@ -1,6 +1,6 @@
 # 分帳小幫手｜最終系統規格書
 
-版本 1.1｜Project B。系統目標資料模型仍是完整目標；目前程式已開始接上 Firebase 的建立者登入與活動讀寫。
+版本 1.2｜Project B。已準備 Firebase 建立者資料層、Callable Functions 邀請／訪客唯讀後端，以及 Resend Email／排程程式碼；Functions 與郵件供應商尚未設定或部署。
 
 ## 1. 系統目標
 
@@ -23,7 +23,7 @@
 | 登入 | Firebase Authentication Google 登入；未登入不可建立或管理活動。 |
 | 資料庫 | Cloud Firestore；保存活動、成員、付款與通知紀錄。 |
 | 部署與版本控制 | GitHub Pages 部署靜態前端，GitHub 管理版本。 |
-| 背景排程／寄信 | 展示版不實作。正式版需可信任的後端排程（如 Cloud Functions）和交易郵件服務，不可把私密金鑰放在前端。 |
+| 背景排程／寄信 | Cloud Functions v2 排程與 Resend 郵件整合程式碼已備妥；部署前需 Blaze 方案、寄件網域與 Secret 設定，不可把私密金鑰放在前端。 |
 | 本次展示資料 | `localStorage` 模擬資料層，可刷新保留；不代表正式權限或雲端同步。 |
 
 ## 4. 功能需求與驗收條件
@@ -31,15 +31,15 @@
 | ID | 功能 | 驗收條件 |
 |---|---|---|
 | F-01 | Google 登入 | 正式版使用 Firebase Authentication Google provider；未登入不可建立或管理活動。 |
-| F-02 | 建立活動 | 可輸入名稱、總額、成員姓名；建立後產生加入連結；幣別為新台幣。 |
+| F-02 | 建立活動 | 可輸入名稱、總額、成員姓名；建立後可產生加入連結；幣別為新台幣。 |
 | F-03 | 加入活動 | 加入頁顯示活動資訊；姓名必填、Email 選填；關閉連結後不能加入；重複姓名須提示。 |
 | F-04 | 分攤 | 支援平均分及逐人調整；自訂金額合計不等於總額時不可儲存。 |
 | F-05 | 平均分零頭 | 使用整數元，餘數依成員順序逐一多分 1 元，總和等於帳單總額。 |
 | F-06 | 付款紀錄 | 建立者可分次登記；金額大於 0 且不得超過尚欠金額。 |
 | F-07 | 付款狀態 | 顯示應付、已付、尚欠；尚欠為 0 顯示已結清；全員結清後保留歷史並關閉加入連結。 |
-| F-08 | 首次 Email | 建立者確認分攤後啟動；個別寄給有 Email 且尚欠大於 0 的成員。展示版只模擬。 |
-| F-09 | 自動提醒 | 首次寄送成功後 48 小時檢查；對仍欠款且有 Email 的成員最多寄一次；由後端排程實作並防止重複。 |
-| F-10 | 手動提醒 | 顯示對象與最新尚欠，建立者確認後寄出；展示版只模擬。 |
+| F-08 | 首次 Email | 建立者確認分攤後啟動；寄給有 Email 且尚欠大於 0 的成員。後端程式已備妥，部署與寄件設定完成後才生效。 |
+| F-09 | 自動提醒 | 首次寄送成功後約 48 小時檢查；對仍欠款且有 Email 的成員最多寄一次；後端排程已備妥，待部署。 |
+| F-10 | 手動提醒 | 顯示對象與尚欠，建立者確認後寄出；後端程式已備妥，待部署。 |
 | F-11 | 歷史紀錄 | 已結清活動仍可檢視成員、分攤和付款紀錄。 |
 | F-12 | 權限與隱私 | 僅建立者可更改分攤、付款、提醒與連結狀態；未加入者不能看明細；成員不能看到他人 Email。 |
 | F-13 | 付款更正 | 正式版保留操作者、時間及原紀錄，不靜默覆蓋。 |
@@ -93,15 +93,16 @@ activities/{activityId}/emailLogs/{emailLogId}
 - 參與成員在原加入瀏覽器查看；Email 選填，用於活動提醒。
 - 課程技術指定：HTML、CSS、JavaScript、Firebase、Google 登入、GitHub Pages、GitHub。
 - Firebase 專案已建立 Firestore Standard（`asia-east1`）、啟用 Google 登入、註冊 Web App，並授權 GitHub Pages 網域。
-- 目前前端使用 Firebase Web SDK；Firestore 的建立者活動讀寫由 `firestore-service.js` 處理，`firestore.rules` 的建立者限定規則已在 Firebase Console 發布。
-- 目前 Firestore MVP 僅允許建立者讀寫活動；參與者跨瀏覽器加入與個人資料隔離尚未接上。分享連結目前是前端展示流程。
-- Email 寄送與 48 小時排程尚未接 Firebase Functions 或郵件服務。
-- Email 欄位、提醒紀錄與加入連結目前是展示流程；不會真的寄送 Email，其他帳號也不能透過加入連結讀取活動。舊版 `localStorage` 展示資料不會自動搬到 Firestore。
+- 目前前端使用 Firebase Web SDK；Firestore 的建立者活動讀寫由 `firestore-service.js` 處理，`firestore.rules` 的建立者限定規則已發布。訪客存取憑證、郵件紀錄子集合預設拒絕直接存取，僅由 Admin SDK Functions 處理。
+- `functions/index.js` 已備妥安全邀請權杖、加入驗證、訪客唯讀資料投影、Resend 寄信及 48 小時排程程式碼；Functions 尚未部署，因此邀請與郵件功能目前未上線。
+- Functions 部署需要 Blaze 計費方案與 Secret 設定；實際寄信另需 Resend 驗證寄件網域及 API Key。API Key 不得放前端或提交版本庫。
+- 訪客加入資料含選填 Email，只回傳名稱和分帳明細；加入者的查看憑證只存於加入時的瀏覽器。清除瀏覽資料將失去查看權限，需重新取得邀請加入。
+- 舊版 `localStorage` 展示資料不會自動搬到 Firestore。
 
 ## 9. 正式串接前待確認
 
-1. Cloud Functions、交易郵件服務、寄件網域及費用。
-2. 跨帳號參與者存取設計、權杖發放／撤銷及加入連結期限；目前 Firestore Rules 僅開放建立者操作。
+1. 啟用 Blaze 前確認 Firebase 計費及預算；部署 Functions 並設定 Resend API Secret／驗證寄件網域。
+2. 從 GitHub Pages 驗證邀請加入、原瀏覽器唯讀權限、權限撤銷與郵件寄送流程。
 3. 帳號刪除、資料保留與備份期限。
 4. 已寄通知或已付款後修改分攤的處理流程。
 

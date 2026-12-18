@@ -50,4 +50,5 @@ body{font-size:14px;letter-spacing:.01em}
 .error-banner[hidden]{display:none}
 .btn:disabled{cursor:wait;opacity:.7;transform:none}
 .toast{max-width:min(560px,calc(100vw - 28px));line-height:1.55;text-align:center}
+.guest-panel{max-width:700px;margin:24px auto}.guest-panel .divider{margin:22px 0}.guest-link-panel{max-width:760px;margin:24px auto}.guest-link-row{display:flex;text-decoration:none;color:inherit}.guest-link-row:hover{background:#f7faf6}.guest-link-row .text-link{margin-left:auto}.guest-panel .connection-note{margin:18px 0}.form-error{color:#a4382b;font-size:14px;margin:0 0 12px}
 @media(max-width:700px){.auth-pill{padding:6px 8px;font-size:9px}.signout-button{width:28px;height:28px}.login-card{grid-template-columns:1fr;margin:2vh auto 0;border-radius:18px}.login-art{min-height:145px;padding:17px 20px}.login-art>b{font-size:19px}.login-art>i{font-size:16px}.login-copy{padding:25px 22px 27px}.login-copy h1{font-size:22px}.empty-state{padding:23px 12px}.error-banner{margin:10px 14px 0;align-items:flex-start;flex-direction:column}.error-banner .btn{width:100%}}
