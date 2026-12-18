@@ -5,25 +5,6 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function validParticipant(p) {
-      return p is map
-        && p.keys().hasOnly(['id', 'name', 'email', 'due', 'paid'])
-        && p.keys().hasAll(['id', 'name', 'email', 'due', 'paid'])
-        && p.id is string && p.id.size() > 0 && p.id.size() <= 80
-        && p.name is string && p.name.size() > 0 && p.name.size() <= 30
-        && p.email is string && p.email.size() <= 120
-        && p.due is int && p.due >= 0 && p.due <= 10000000
-        && p.paid is int && p.paid >= 0 && p.paid <= p.due;
-    }
-
-    function validLog(item) {
-      return item is map
-        && item.keys().hasOnly(['text', 'at'])
-        && item.keys().hasAll(['text', 'at'])
-        && item.text is string && item.text.size() > 0 && item.text.size() <= 180
-        && item.at is string && item.at.size() <= 40;
-    }
-
     function validActivity(data) {
       return data.keys().hasOnly([
           'ownerUid', 'name', 'totalAmount', 'currency', 'status', 'createdAt',
@@ -42,9 +23,8 @@ service cloud.firestore {
         && data.joinOpen is bool
         && (data.initialSentAt == null || (data.initialSentAt is string && data.initialSentAt.size() <= 40))
         && data.autoReminderSent is bool
-        && data.participants is list && data.participants.size() <= 50
-        && data.participants.size() > 0 && data.participants.all(p, validParticipant(p))
-        && data.logs is list && data.logs.size() <= 300 && data.logs.all(item, validLog(item));
+        && data.participants is list && data.participants.size() > 0 && data.participants.size() <= 50
+        && data.logs is list && data.logs.size() <= 300;
     }
 
     match /activities/{activityId} {
