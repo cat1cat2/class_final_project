@@ -52,6 +52,13 @@ ES Modules 不能直接用 `file://` 開啟。請在這個資料夾執行 `pytho
 
 部署命令會建立雲端資源並可能產生費用；未經帳戶持有人確認不要啟用計費或部署。
 
+## 發佈進度
+
+- 功能分支 `feat/guest-join-email` 已推送至 GitHub，包含 Functions 與前端更新。
+- GitHub Pages 目前仍由 `main` 分支根目錄發佈；合併功能分支後，Pages 會自動更新前端。
+- 建議先完成上方 Functions 與 Email 設定，部署後端並確認邀請、訪客唯讀和寄信都正常，再合併到 `main`，讓正式頁面顯示完整功能。
+- 若要先做沒有後端連線的 UI 預覽，可以合併；登入與舊有建立者活動應可使用，但邀請／Email 會顯示後端尚未部署的提示。
+
 系統需求與完整規格見 [SYSTEM_SPEC.md](SYSTEM_SPEC.md)。
 
 ## 重設展示資料
