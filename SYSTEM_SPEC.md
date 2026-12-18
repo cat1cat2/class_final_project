@@ -1,6 +1,6 @@
 # 分帳小幫手｜最終系統規格書
 
-版本 1.0｜Project B 12/04 階段。前端展示使用模擬資料，不連接 Firebase。
+版本 1.1｜Project B。系統目標資料模型仍是完整目標；目前程式已開始接上 Firebase 的建立者登入與活動讀寫。
 
 ## 1. 系統目標
 
@@ -92,8 +92,11 @@ activities/{activityId}/emailLogs/{emailLogId}
 - 資料庫選用 Firestore。
 - 參與成員在原加入瀏覽器查看；Email 選填，用於活動提醒。
 - 課程技術指定：HTML、CSS、JavaScript、Firebase、Google 登入、GitHub Pages、GitHub。
-- 此階段不連 Firebase、不呼叫外部 AI API、不實際寄信；前端以模擬資料與服務展示操作。
-- 展示活動、姓名與 Email 均為虛構資料。
+- Firebase 專案已建立 Firestore Standard（`asia-east1`）、啟用 Google 登入、註冊 Web App，並授權 GitHub Pages 網域。
+- 目前前端使用 Firebase Web SDK；Firestore 的建立者活動讀寫由 `firestore-service.js` 處理，規則原型在 `firestore.rules`。
+- 目前 Firestore MVP 僅允許建立者讀寫活動；參與者跨瀏覽器加入與個人資料隔離尚未接上。分享連結目前是前端展示流程。
+- Email 寄送與 48 小時排程尚未接 Firebase Functions 或郵件服務。
+- 展示活動、姓名與 Email 均為虛構資料；舊版 `localStorage` 展示資料不會自動搬到 Firestore。
 
 ## 9. 正式串接前待確認
 

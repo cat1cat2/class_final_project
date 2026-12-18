@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function validParticipant(p) {
+      return p is map
+        && p.keys().hasOnly(['id', 'name', 'email', 'due', 'paid'])
+        && p.keys().hasAll(['id', 'name', 'email', 'due', 'paid'])
+        && p.id is string && p.id.size() > 0 && p.id.size() <= 80
+        && p.name is string && p.name.size() > 0 && p.name.size() <= 30
+        && p.email is string && p.email.size() <= 120
+        && p.due is int && p.due >= 0 && p.due <= 10000000
+        && p.paid is int && p.paid >= 0 && p.paid <= p.due;
+    }
+
+    function validLog(item) {
+      return item is map
+        && item.keys().hasOnly(['text', 'at'])
+        && item.keys().hasAll(['text', 'at'])
+        && item.text is string && item.text.size() > 0 && item.text.size() <= 180
+        && item.at is string && item.at.size() <= 40;
+    }
+
+    function validActivity(data) {
+      return data.keys().hasOnly([
+          'ownerUid', 'name', 'totalAmount', 'currency', 'status', 'createdAt',
+          'joinOpen', 'initialSentAt', 'autoReminderSent', 'participants', 'logs'
+        ])
+        && data.keys().hasAll([
+          'ownerUid', 'name', 'totalAmount', 'currency', 'status', 'createdAt',
+          'joinOpen', 'initialSentAt', 'autoReminderSent', 'participants', 'logs'
+        ])
+        && data.ownerUid is string && data.ownerUid == request.auth.uid
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 40
+        && data.totalAmount is int && data.totalAmount > 0 && data.totalAmount <= 10000000
+        && data.currency == 'TWD'
+        && data.status in ['open', 'done']
+        && data.createdAt is string && data.createdAt.size() <= 40
+        && data.joinOpen is bool
+        && (data.initialSentAt == null || (data.initialSentAt is string && data.initialSentAt.size() <= 40))
+        && data.autoReminderSent is bool
+        && data.participants is list && data.participants.size() <= 50
+        && data.participants.size() > 0 && data.participants.all(p, validParticipant(p))
+        && data.logs is list && data.logs.size() <= 300 && data.logs.all(item, validLog(item));
+    }
+
+    match /activities/{activityId} {
+      allow get, list: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if signedIn() && validActivity(request.resource.data);
+      allow update: if signedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.createdAt == resource.data.createdAt
+        && validActivity(request.resource.data);
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
